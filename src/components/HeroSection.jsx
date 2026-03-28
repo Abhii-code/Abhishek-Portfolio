@@ -102,7 +102,14 @@ const HeroSection = () => {
                 <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </a>
-            <a href="#contact" className="btn-outline">Contact</a>
+            <a 
+              href="https://wa.me/917048669917" 
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline"
+            >
+              Contact
+            </a>
           </motion.div>
 
           {/* Scroll cue */}

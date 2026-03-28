@@ -50,18 +50,20 @@ const FinalCTA = () => (
 
         <div className="flex flex-wrap items-center justify-center gap-4">
           <motion.a
-            href="mailto:hi@abhishek.com"
+            href="tel:+917048669917"
             className="btn-primary"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
           >
-            Book a Call
+            Get a Call
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
               <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </motion.a>
           <motion.a
-            href="mailto:hi@abhishek.com"
+            href="https://wa.me/917048669917"
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-outline"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -84,13 +86,19 @@ const FinalCTA = () => (
           © 2025 Abhishek · All rights reserved
         </p>
         <div className="flex gap-6">
-          {['Twitter', 'Instagram', 'LinkedIn'].map(s => (
+          {[
+            { name: 'WhatsApp', href: 'https://wa.me/917048669917' },
+            { name: 'Instagram', href: 'https://www.instagram.com/acerbic.abhii/?hl=en' },
+            { name: 'LinkedIn', href: 'https://www.linkedin.com/in/abhishek-israni-4200b53a7/' }
+          ].map(s => (
             <a
-              key={s}
-              href="#"
+              key={s.name}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-white/22 text-xs hover:text-white/55 transition-colors duration-250"
             >
-              {s}
+              {s.name}
             </a>
           ))}
         </div>

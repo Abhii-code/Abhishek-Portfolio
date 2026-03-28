@@ -193,7 +193,11 @@ const ChatbotUI = ({ phase }) => {
                   ? { scale: [1, 0.97, 1], boxShadow: ['0 0 0px transparent', '0 0 16px rgba(201,147,10,0.5)', '0 0 8px rgba(201,147,10,0.3)'] }
                   : {}
                 }
-                className="px-5 py-3 rounded-full text-sm font-semibold text-white cursor-pointer select-none"
+                className="px-5 py-3 rounded-full text-sm font-semibold text-white cursor-pointer select-none active:scale-95 transition-transform"
+                onClick={() => {
+                  if (chip === 'Contact us') window.open('https://wa.me/917048669917', '_blank')
+                  if (chip === 'Book an appointment') window.location.href = 'tel:+917048669917'
+                }}
                 style={{
                   background: highlightChip === chip
                     ? 'linear-gradient(135deg, #b8820a, #d4a520)'

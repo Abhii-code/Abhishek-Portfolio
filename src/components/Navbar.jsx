@@ -57,7 +57,13 @@ const Navbar = () => {
 
         {/* CTA */}
         <div className="hidden md:flex items-center">
-          <a href="#contact" className="btn-primary" style={{ padding: '10px 22px', fontSize: '0.82rem' }}>
+          <a 
+            href="https://wa.me/917048669917" 
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary" 
+            style={{ padding: '10px 22px', fontSize: '0.82rem' }}
+          >
             Let's Talk
           </a>
         </div>
@@ -113,7 +119,12 @@ const Navbar = () => {
                   {link.label}
                 </a>
               ))}
-              <a href="#contact" className="btn-primary w-fit mt-2">
+              <a 
+                href="https://wa.me/917048669917" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary w-fit mt-2"
+              >
                 Let's Talk
               </a>
             </div>
