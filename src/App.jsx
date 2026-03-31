@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import Navbar from './components/Navbar'
 import HeroSection from './components/HeroSection'
 import WebGLBackground from './components/WebGLBackground'
@@ -9,6 +9,7 @@ const DigitalExperienceSection = lazy(() => import('./components/DigitalExperien
 const WhatIDoSection           = lazy(() => import('./components/WhatIDoSection'))
 const HowIBuildSection         = lazy(() => import('./components/HowIBuildSection'))
 const FinalCTA                 = lazy(() => import('./components/FinalCTA'))
+const ChatbotCaseStudy         = lazy(() => import('./components/ChatbotCaseStudy'))
 
 const Loader = () => (
   <div className="section flex items-center justify-center">
@@ -17,6 +18,18 @@ const Loader = () => (
 )
 
 function App() {
+  const [showCaseStudy, setShowCaseStudy] = useState(false)
+
+  /* ── Case Study view ── */
+  if (showCaseStudy) {
+    return (
+      <Suspense fallback={<Loader />}>
+        <ChatbotCaseStudy onBack={() => setShowCaseStudy(false)} />
+      </Suspense>
+    )
+  }
+
+  /* ── Portfolio view ── */
   return (
     <>
       {/* ── WebGL background — fixed behind everything ── */}
@@ -41,7 +54,7 @@ function App() {
           </Suspense>
 
           <Suspense fallback={<Loader />}>
-            <ChatbotSection />
+            <ChatbotSection onOpenCaseStudy={() => setShowCaseStudy(true)} />
           </Suspense>
 
           <Suspense fallback={<Loader />}>
@@ -66,3 +79,4 @@ function App() {
 }
 
 export default App
+

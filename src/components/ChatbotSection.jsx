@@ -305,7 +305,7 @@ const ChatbotUI = ({ phase }) => {
 /* ─────────────────────────────────────────────
    Premium 3-D Case Study card-button
 ───────────────────────────────────────────── */
-const CaseStudyCard = () => {
+const CaseStudyCard = ({ onClick }) => {
   const cardRef = useRef(null)
   const [rot, setRot] = useState({ x: 0, y: 0 })
   const [hovered, setHovered] = useState(false)
@@ -321,11 +321,9 @@ const CaseStudyCard = () => {
   const handleMouseLeave = () => { setRot({ x: 0, y: 0 }); setHovered(false) }
 
   return (
-    <motion.a
+    <motion.button
       ref={cardRef}
-      href="/chatbot-case-study.html"
-      target="_blank"
-      rel="noopener noreferrer"
+      onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={handleMouseLeave}
@@ -389,14 +387,14 @@ const CaseStudyCard = () => {
           Full breakdown →
         </span>
       </span>
-    </motion.a>
+    </motion.button>
   )
 }
 
 /* ─────────────────────────────────────────────
    Section shell — sticky scroll-driven
 ───────────────────────────────────────────── */
-const ChatbotSection = () => {
+const ChatbotSection = ({ onOpenCaseStudy }) => {
   const sectionRef = useRef(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -497,7 +495,7 @@ const ChatbotSection = () => {
             </a>
 
             {/* ── Premium 3-D Case Study card-button ── */}
-            <CaseStudyCard />
+            <CaseStudyCard onClick={onOpenCaseStudy} />
           </div>
         </div>
 
