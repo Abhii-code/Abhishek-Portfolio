@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant Chatbot | Case Study</title>
+    <meta name="description" content="A premium AI Chatbot case study for modern healthcare automation.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-deep: #070B1D;
+            --bg-darker: #04060F;
+            --gold-primary: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --gold-soft: #C5A028;
+            --cyan-accent: #00E5FF;
+            --text-main: #FFFFFF;
+            --text-muted: #94A3B8;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --transition-luxury: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-slow: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --luxury-easing: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Back button */
+        .back-btn {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 1000;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50px;
+            color: #94A3B8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(212,175,55,0.12);
+            border-color: rgba(212,175,55,0.4);
+            color: #D4AF37;
+        }
+        .back-btn svg { width: 14px; height: 14px; }
+
+        /* Scroll progress */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: linear-gradient(90deg, var(--gold-primary), var(--cyan-accent));
+            z-index: 1000;
+        }
+
+        /* Cursor glow */
+        .cursor-glow {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0;
+            transform: translate(-50%, -50%); opacity: 0.4; mix-blend-mode: screen;
+        }
+
+        .background-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.2; }
+        .orb-1 { width: 400px; height: 400px; background: var(--gold-primary); top: 10%; right: -5%; }
+        .orb-2 { width: 500px; height: 500px; background: #0a0f1e; bottom: 10%; left: -10%; }
+        .orb-3 { width: 300px; height: 300px; background: var(--cyan-accent); top: 50%; left: 30%; }
+
+        /* glass card */
+        .glass-card {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.05);
+            transition: var(--transition-luxury);
+        }
+        .glass-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn-luxury {
+            position: relative; padding: 16px 36px;
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-soft));
+            color: var(--bg-darker); border: none; border-radius: 50px;
+            font-weight: 700; font-size: 1rem; cursor: pointer; overflow: hidden;
+            transition: var(--transition-slow);
+            display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .btn-luxury:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--gold-glow); }
+        .btn-luxury::after {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: rotate(45deg); transition: 0.6s;
+        }
+        .btn-luxury:hover::after { left: 100%; }
+
+        section {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 100px 5%; position: relative;
+        }
+        .container { width: 100%; max-width: 1100px; margin: 0 auto; }
+
+        /* Hero */
+        #hero { padding-top: 80px; text-align: center; overflow: hidden; }
+        .hero-tagline {
+            font-size: 1.1rem; color: var(--gold-primary); letter-spacing: 4px;
+            text-transform: uppercase; margin-bottom: 20px; display: block;
+        }
+        .hero-title {
+            font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 1.1; margin-bottom: 26px;
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+            background: linear-gradient(to bottom, #fff 40%, #94a3b8);
+            background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Context */
+        #context .context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+
+        /* Problem */
+        #problem { background: linear-gradient(to bottom, var(--bg-deep), var(--bg-darker)); }
+        .problem-item {
+            display: flex; align-items: center; gap: 30px; margin-bottom: 32px;
+            padding: 28px; opacity: 0; transform: translateY(30px); transition: var(--transition-luxury);
+        }
+        .problem-item.active { opacity: 1; transform: translateY(0); }
+        .problem-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: rgba(239,68,68,0.1); color: #ef4444;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        /* Solution */
+        .solution-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+
+        /* Timeline */
+        .timeline { display: flex; justify-content: space-between; position: relative; margin-top: 60px; }
+        .timeline::before {
+            content: ''; position: absolute; top: 25px; left: 0; width: 100%;
+            height: 1px; background: var(--glass-border); z-index: 0;
+        }
+        .step { width: 140px; text-align: center; position: relative; z-index: 1; }
+        .step-circle {
+            width: 50px; height: 50px; background: var(--bg-darker);
+            border: 2px solid var(--glass-border); border-radius: 50%;
+            margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition-slow);
+        }
+        .step:hover .step-circle { border-color: var(--gold-primary); box-shadow: 0 0 20px var(--gold-glow); }
+
+        /* Results */
+        .results-flex { display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; }
+        .stat-item { text-align: center; position: relative; padding: 36px; z-index: 1; }
+        .stat-glow {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+            z-index: -1; opacity: 0; transition: var(--transition-luxury);
+        }
+        .stat-item:hover .stat-glow { opacity: 1; width: 320px; height: 320px; }
+        .stat-number {
+            font-size: clamp(3.5rem, 9vw, 5.5rem); font-weight: 700; color: var(--gold-primary);
+            font-family: 'Outfit', sans-serif; line-height: 1; margin-bottom: 14px;
+            text-shadow: 0 0 30px rgba(212,175,55,0.3); display: block;
+        }
+        .focal-stat .stat-number {
+            font-size: clamp(4.5rem, 11vw, 7rem);
+            background: linear-gradient(135deg, #fff 0%, var(--gold-primary) 50%, var(--gold-soft) 100%);
+            background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 40px var(--gold-glow));
+        }
+        .stat-label { color: var(--text-muted); font-size: 1rem; max-width: 180px; }
+
+        /* Impact grid */
+        .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+        /* Typography */
+        .section-label {
+            color: var(--gold-primary); text-transform: uppercase; letter-spacing: 3px;
+            font-weight: 600; margin-bottom: 14px; display: block;
+        }
+        .section-title {
+            font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.2;
+            margin-bottom: 50px; max-width: 860px;
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+        }
+
+        /* Closing */
+        #closing {
+            background: radial-gradient(circle at center, rgba(212,175,55,0.05) 0%, var(--bg-deep) 70%);
+            overflow: hidden; position: relative;
+        }
+        .closing-text {
+            font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1.1;
+            margin-bottom: 44px; max-width: 860px; position: relative; z-index: 2;
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+        }
+        .gold-mesh {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(212,175,55,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(197,160,40,0.1) 0%, transparent 50%);
+            z-index: 1; filter: blur(60px);
+        }
+
+        @media (max-width: 768px) {
+            .results-flex { gap: 30px; }
+            .context-grid, .impact-grid { grid-template-columns: 1fr; }
+            .timeline { flex-direction: column; gap: 36px; }
+            .timeline::before { display: none; }
+            .step { width: 100%; text-align: left; display: flex; align-items: center; gap: 18px; }
+            .step-circle { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Back button -->
+    <a href="javascript:history.back()" class="back-btn">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 7H3M3 7L7 3M3 7L7 11"/>
+        </svg>
+        Back to Portfolio
+    </a>
+
+    <!-- HERO -->
+    <section id="hero">
+        <div class="container hero-content" style="max-width:800px;">
+            <span class="hero-tagline reveal">Everhealth AI Assistant</span>
+            <h1 class="hero-title reveal">AI Concierge Experience for Modern Healthcare</h1>
+            <p class="reveal" style="font-size:1.2rem;color:var(--text-muted);margin-bottom:36px;">
+                Merging luxury patient hospitality with advanced artificial intelligence to automate premium medical interactions.
+            </p>
+            <a href="https://everhealthinstitute.com/" target="_blank" rel="noopener noreferrer" class="btn-luxury reveal">
+                View Live Chatbot
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- CLIENT CONTEXT -->
+    <section id="context">
+        <div class="container">
+            <div class="context-grid">
+                <div>
+                    <span class="section-label">The Client</span>
+                    <h2 class="section-title" style="font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:24px;">EverHealth Institute</h2>
+                    <p style="color:var(--text-muted);font-size:1.05rem;line-height:1.8;margin-bottom:20px;">
+                        A premium private healthcare provider offering physical therapy, care navigation, and AI-powered wellness programs. Their clientele expects concierge-level service — digital or otherwise.
+                    </p>
+                    <p style="color:var(--text-muted);font-size:1.05rem;line-height:1.8;">
+                        The brief: automate the first touchpoint with patients without losing warmth, trust, or brand prestige.
+                    </p>
+                </div>
+                <div class="glass-card" style="padding:36px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">Industry</p>
+                            <p style="font-weight:600;">Healthcare</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">Platform</p>
+                            <p style="font-weight:600;">WordPress + AI API</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">Timeline</p>
+                            <p style="font-weight:600;">6 weeks</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">My Role</p>
+                            <p style="font-weight:600;">Full-Stack Build</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="problem">
+        <div class="container">
+            <span class="section-label">The Challenge</span>
+            <h2 class="section-title">Why the old way wasn't working</h2>
+            <div id="problemList">
+                <div class="glass-card problem-item">
+                    <div class="problem-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">Staff Overloaded with Repetitive Queries</h3>
+                        <p style="color:var(--text-muted);">Over 60% of incoming calls were about services, pricing, and appointment booking — routine interactions consuming hours of clinical staff time daily.</p>
+                    </div>
+                </div>
+                <div class="glass-card problem-item">
+                    <div class="problem-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">Leads Slipping Through After Hours</h3>
+                        <p style="color:var(--text-muted);">Without 24/7 coverage, potential patients who visited the website late at night would simply leave — no warm handoff, no capture, no follow-up.</p>
+                    </div>
+                </div>
+                <div class="glass-card problem-item">
+                    <div class="problem-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">No Consistent First Impression</h3>
+                        <p style="color:var(--text-muted);">The patient experience varied wildly depending on who answered. The brand needed a consistent, elevated first touchpoint that reflected its premium identity.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section id="solution">
+        <div class="container">
+            <span class="section-label">The Build</span>
+            <h2 class="section-title">What I designed &amp; shipped</h2>
+            <div class="solution-grid">
+                <div class="glass-card">
+                    <i data-lucide="cpu" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">GPT-Powered Intelligence</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Custom system prompt trained on EverHealth's services, tone, and patient FAQs. The bot speaks naturally, not robotically.</p>
+                </div>
+                <div class="glass-card">
+                    <i data-lucide="user-check" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Smart Lead Capture</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Conversational lead capture flow — name, contact, and intent collected with zero friction and routed to Google Sheets in real-time.</p>
+                </div>
+                <div class="glass-card">
+                    <i data-lucide="layout" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Luxury UI Design</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Gold-gradient branded widget with smooth animations — pixel-matched to EverHealth's premium visual language.</p>
+                </div>
+                <div class="glass-card">
+                    <i data-lucide="zap" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Vercel Edge API</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Serverless backend handles OpenAI calls with rate limiting, error handling, and sub-100ms cold starts globally.</p>
+                </div>
+                <div class="glass-card">
+                    <i data-lucide="smartphone" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">WordPress Embedded</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Delivered as a lightweight script injected via WPCode — no plugin bloat, no site slowdown, works on all devices.</p>
+                </div>
+                <div class="glass-card">
+                    <i data-lucide="moon" style="color:var(--gold-primary);width:32px;height:32px;display:block;margin-bottom:18px;"></i>
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Always-On Coverage</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">24/7 patient engagement with no additional staff cost. Handles unlimited concurrent conversations without breaking a sweat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline" style="background:linear-gradient(to bottom,var(--bg-darker),var(--bg-deep));">
+        <div class="container">
+            <span class="section-label">How I Built It</span>
+            <h2 class="section-title">From brief to live in 6 weeks</h2>
+            <div class="timeline">
+                <div class="step">
+                    <div class="step-circle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Week 1</p>
+                    <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:6px;">Discovery</h4>
+                    <p style="font-size:0.82rem;color:var(--text-muted);">Audit all patient touchpoints, map FAQs, define tone of voice</p>
+                </div>
+                <div class="step">
+                    <div class="step-circle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                    </div>
+                    <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Week 2</p>
+                    <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:6px;">UI Design</h4>
+                    <p style="font-size:0.82rem;color:var(--text-muted);">High-fidelity Figma mockups reviewed &amp; approved by client</p>
+                </div>
+                <div class="step">
+                    <div class="step-circle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Week 3–4</p>
+                    <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:6px;">Development</h4>
+                    <p style="font-size:0.82rem;color:var(--text-muted);">Frontend widget + Vercel API backend built and integrated</p>
+                </div>
+                <div class="step">
+                    <div class="step-circle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <p style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Week 5–6</p>
+                    <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:6px;">Launch</h4>
+                    <p style="font-size:0.82rem;color:var(--text-muted);">QA across devices, WordPress injection, lead flow verified live</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="impact">
+        <div class="container" style="text-align:center;">
+            <span class="section-label">The Impact</span>
+            <h2 class="section-title" style="margin:0 auto 60px;text-align:center;">Numbers that moved the needle</h2>
+            <div class="results-flex">
+                <div class="stat-item">
+                    <div class="stat-glow"></div>
+                    <span class="stat-number" data-count="70">0%</span>
+                    <p class="stat-label">Drop in repetitive staff enquiries within 2 weeks of launch</p>
+                </div>
+                <div class="stat-item focal-stat">
+                    <div class="stat-glow"></div>
+                    <span class="stat-number" data-count="24">0</span>
+                    <p class="stat-label">Hours/day the chatbot runs — zero human oversight needed</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-glow"></div>
+                    <span class="stat-number" data-count="3">0×</span>
+                    <p class="stat-label">Increase in after-hours leads captured vs. previous baseline</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUSINESS IMPACT -->
+    <section style="background:linear-gradient(to bottom, var(--bg-darker), var(--bg-deep));">
+        <div class="container">
+            <span class="section-label">Business Value</span>
+            <h2 class="section-title">What this means in plain language</h2>
+            <div class="impact-grid">
+                <div class="glass-card">
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;color:var(--gold-primary);">💰 Revenue Protected</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Every after-hours visitor can now start a conversation that eventually converts — the bot doesn't sleep and doesn't miss a prospect.</p>
+                </div>
+                <div class="glass-card">
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;color:var(--gold-primary);">⏱ Staff Time Reclaimed</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Clinical and admin staff now focus on in-person care, not answering "what are your hours?" for the fifteenth time that day.</p>
+                </div>
+                <div class="glass-card">
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;color:var(--gold-primary);">🎯 Brand Elevated</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Patients experience a polished, premium first touch that matches their expectation of a high-end healthcare provider.</p>
+                </div>
+                <div class="glass-card">
+                    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px;color:var(--gold-primary);">📊 Data-Driven Leads</h3>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">Every qualified lead lands directly in Google Sheets — no middleman, no delay, ready for follow-up the next morning.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section id="closing">
+        <div class="gold-mesh"></div>
+        <div class="container" style="text-align:center;position:relative;z-index:2;">
+            <h2 class="closing-text" style="margin:0 auto;">
+                Want something like this<br>
+                <span style="background:linear-gradient(135deg,var(--gold-primary),var(--gold-soft));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;">built for your business?</span>
+            </h2>
+            <p style="color:var(--text-muted);font-size:1.1rem;max-width:500px;margin:0 auto 40px;">
+                I build AI-powered products that work 24/7 — automating conversations, capturing leads, and elevating your brand.
+            </p>
+            <a href="https://wa.me/917048669917" target="_blank" rel="noopener noreferrer" class="btn-luxury">
+                Let's Talk
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // Cursor glow
+        const glow = document.getElementById('cursorGlow');
+        document.addEventListener('mousemove', e => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+
+        // Scroll progress
+        const sp = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+            const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+            sp.style.width = pct + '%';
+        });
+
+        // Lucide icons
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // GSAP animations
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Reveal elements
+            gsap.utils.toArray('.reveal').forEach(el => {
+                gsap.fromTo(el, { opacity: 0, y: 32 }, {
+                    opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Problem items
+            gsap.utils.toArray('.problem-item').forEach((el, i) => {
+                ScrollTrigger.create({
+                    trigger: el, start: 'top 80%',
+                    onEnter: () => setTimeout(() => el.classList.add('active'), i * 120)
+                });
+            });
+
+            // Stat counters
+            gsap.utils.toArray('.stat-number').forEach(el => {
+                const target = parseInt(el.dataset.count);
+                const suffix = el.textContent.replace(/\d/g, '').trim();
+                ScrollTrigger.create({
+                    trigger: el, start: 'top 80%',
+                    onEnter: () => {
+                        gsap.to({ val: 0 }, {
+                            val: target, duration: 2, ease: 'power2.out',
+                            onUpdate: function() { el.textContent = Math.round(this.targets()[0].val) + suffix; }
+                        });
+                    }
+                });
+            });
+
+            // Glass cards
+            gsap.utils.toArray('.glass-card').forEach((el, i) => {
+                gsap.fromTo(el, { opacity: 0, y: 40 }, {
+                    opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: (i % 3) * 0.1,
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Section titles
+            gsap.utils.toArray('.section-title, .section-label').forEach(el => {
+                gsap.fromTo(el, { opacity: 0, x: -24 }, {
+                    opacity: 1, x: 0, duration: 0.9, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

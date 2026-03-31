@@ -303,6 +303,97 @@ const ChatbotUI = ({ phase }) => {
 }
 
 /* ─────────────────────────────────────────────
+   Premium 3-D Case Study card-button
+───────────────────────────────────────────── */
+const CaseStudyCard = () => {
+  const cardRef = useRef(null)
+  const [rot, setRot] = useState({ x: 0, y: 0 })
+  const [hovered, setHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const el = cardRef.current
+    if (!el) return
+    const { left, top, width, height } = el.getBoundingClientRect()
+    const x = ((e.clientX - left) / width - 0.5) * 18
+    const y = -((e.clientY - top) / height - 0.5) * 18
+    setRot({ x: y, y: x })
+  }
+  const handleMouseLeave = () => { setRot({ x: 0, y: 0 }); setHovered(false) }
+
+  return (
+    <motion.a
+      ref={cardRef}
+      href="/chatbot-case-study.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={handleMouseLeave}
+      animate={{ rotateX: rot.x, rotateY: rot.y, scale: hovered ? 1.04 : 1 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '10px 20px',
+        borderRadius: '50px',
+        background: hovered
+          ? 'linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(201,147,10,0.08) 100%)'
+          : 'rgba(255,255,255,0.04)',
+        border: hovered
+          ? '1px solid rgba(212,175,55,0.55)'
+          : '1px solid rgba(255,255,255,0.10)',
+        boxShadow: hovered
+          ? '0 0 24px rgba(212,175,55,0.22), inset 0 1px 0 rgba(255,255,255,0.08)'
+          : '0 2px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        cursor: 'pointer',
+        textDecoration: 'none',
+        transformStyle: 'preserve-3d',
+        perspective: '600px',
+        willChange: 'transform',
+        transition: 'background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease',
+      }}
+    >
+      {/* Icon */}
+      <span
+        style={{
+          width: 26, height: 26, borderRadius: '50%',
+          background: hovered
+            ? 'linear-gradient(135deg, #b8820a, #d4a520)'
+            : 'rgba(212,175,55,0.15)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          boxShadow: hovered ? '0 0 12px rgba(212,175,55,0.45)' : 'none',
+          transition: 'background 0.3s ease, box-shadow 0.3s ease',
+        }}
+      >
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+          <path d="M2 2h4v4H2zM8 2h4v4H8zM2 8h4v4H2zM8 8h4v2m0 0v2m0-2h-2m2 0h2" stroke={hovered ? '#fff' : '#D4AF37'} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </span>
+
+      {/* Labels */}
+      <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+        <span
+          style={{
+            fontSize: '0.72rem', fontWeight: 700,
+            color: hovered ? '#D4AF37' : 'rgba(255,255,255,0.65)',
+            letterSpacing: '0.04em',
+            transition: 'color 0.3s ease',
+          }}
+        >
+          Case Study
+        </span>
+        <span style={{ fontSize: '0.62rem', color: 'rgba(255,255,255,0.28)', fontWeight: 400 }}>
+          Full breakdown →
+        </span>
+      </span>
+    </motion.a>
+  )
+}
+
+/* ─────────────────────────────────────────────
    Section shell — sticky scroll-driven
 ───────────────────────────────────────────── */
 const ChatbotSection = () => {
@@ -383,23 +474,31 @@ const ChatbotSection = () => {
           >
             EverHealth <span className="text-gradient">AI Chatbot</span>
           </h2>
-          <p className="text-white/40 text-[12px] max-w-sm mx-auto mb-3 leading-relaxed">
+          <p className="text-white/40 text-[12px] max-w-sm mx-auto mb-4 leading-relaxed">
             This AI chatbot handles real conversations, guides users, and captures leads automatically.
             <br />
             <span className="text-white/25">Scroll to see it in action.</span>
           </p>
-          <a
-            href="https://everhealthinstitute.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary inline-flex"
-            style={{ fontSize: '0.8rem', padding: '10px 22px' }}
-          >
-            Try Live Chatbot
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-              <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </a>
+
+          {/* CTA row */}
+          <div className="flex items-center justify-center gap-3 flex-wrap">
+            {/* Live Chatbot button */}
+            <a
+              href="https://everhealthinstitute.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary inline-flex"
+              style={{ fontSize: '0.8rem', padding: '10px 22px' }}
+            >
+              Try Live Chatbot
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </a>
+
+            {/* ── Premium 3-D Case Study card-button ── */}
+            <CaseStudyCard />
+          </div>
         </div>
 
         {/* Chat window — scroll-animated */}
