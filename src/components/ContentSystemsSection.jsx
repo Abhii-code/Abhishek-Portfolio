@@ -2,15 +2,18 @@ import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 /* ─────────────────────────────────────────────
-   Video data — aspect ratio drives card shape
+   Video data
+   aspect: '9/16' = portrait  |  '16/9' = landscape
 ───────────────────────────────────────────── */
 const videos = [
-  { id: 1, src: '/videos/vintage-car.mp4',         title: 'Vintage Car Campaign',    tag: 'Client Work',    aspect: '9/16' },
-  { id: 2, src: '/videos/edgewater-cinematic.mp4', title: 'Edgewater Cinematic',     tag: 'Cinematic',      aspect: '9/16' },
-  { id: 3, src: '/videos/lv-photos.mp4',           title: 'LV Photos',               tag: 'Photography',    aspect: '9/16' },
-  { id: 4, src: '/videos/forex.mp4',               title: 'Forex Markets',           tag: 'Finance · Featured', aspect: '16/9' },
-  { id: 5, src: '/videos/growodo.mp4',             title: 'Growodo Brand',           tag: 'Brand',          aspect: '9/16' },
-  { id: 6, src: '/videos/intro-motion.mp4',        title: 'Intro Motion',            tag: 'Motion Design',  aspect: '9/16' },
+  { id: 1, src: '/videos/siddhartha-storytelling.mp4', title: 'Siddhartha Confidence Storytelling', tag: 'Storytelling',        aspect: '9/16'  },
+  { id: 2, src: '/videos/vibe-hocco-reel.mp4',          title: 'Vibe Creative Hocco Reel',           tag: 'Creative · Client',   aspect: '9/16'  },
+  { id: 3, src: '/videos/apple-motion-landscape.mp4',   title: 'Apple Style Motion Graphics',        tag: 'Motion Design',       aspect: '16/9'  },
+  { id: 4, src: '/videos/good-gasolina-promo.mp4',      title: 'Good Gasolina Promo Work',           tag: 'Promo · Client',      aspect: '9/16'  },
+  { id: 5, src: '/videos/intro-landscape.mp4',          title: 'Intro Reel',                         tag: 'Showreel · Featured', aspect: '16/9'  },
+  { id: 6, src: '/videos/editor-thought-process.mp4',   title: 'Video Editor Thought Process',       tag: 'Behind the Scenes',   aspect: '9/16'  },
+  { id: 7, src: '/videos/workly-landscape.mp4',         title: 'Workly Final',                       tag: 'Brand Film',          aspect: '16/9'  },
+  { id: 8, src: '/videos/bounc-brand-identity.mp4',     title: 'Bounc Brand Identity',               tag: 'Brand Identity',      aspect: '9/16'  },
 ]
 
 /* ─────────────────────────────────────────────
@@ -43,6 +46,8 @@ const VideoCard = ({ video, onOpen, delay = 0, className = '', style = {} }) => 
       style={{ willChange: 'transform', ...style }}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
+      onTouchStart={handleEnter}
+      onTouchEnd={handleLeave}
       onClick={() => onOpen(video)}
     >
       {/* Liquid glass overlay ring */}
@@ -58,7 +63,7 @@ const VideoCard = ({ video, onOpen, delay = 0, className = '', style = {} }) => 
         }}
       />
 
-      {/* Inner top-edge specular */}
+      {/* Top specular edge */}
       <div
         className="absolute top-0 left-0 right-0 h-px z-10 pointer-events-none"
         style={{
@@ -137,7 +142,7 @@ const VideoModal = ({ video, onClose }) => (
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
         style={{ background: 'rgba(0,0,0,0.94)', backdropFilter: 'blur(32px)' }}
         onClick={onClose}
       >
@@ -188,9 +193,10 @@ const VideoModal = ({ video, onClose }) => (
 )
 
 /* ─────────────────────────────────────────────
-   Section — asymmetric floating layout
-   Desktop: 5-column masonry with Y offsets
-   Mobile: single-column (forex first)
+   Section
+   • Desktop  (≥1024px): 4-column editorial grid
+   • Tablet   (768–1023): 2-column masonry grid
+   • Mobile   (<768px):  single-column stacked
 ───────────────────────────────────────────── */
 const ContentSystemsSection = () => {
   const [openVideo, setOpenVideo] = useState(null)
@@ -200,13 +206,14 @@ const ContentSystemsSection = () => {
   return (
     <section id="content-systems" className="section">
       <div className="container">
-        {/* Header */}
+
+        {/* ── Header ── */}
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-16 max-w-lg"
+          className="mb-12 md:mb-16 max-w-lg"
         >
           <span className="text-xs font-bold tracking-[0.16em] uppercase text-cyan-400/80 mb-3.5 block">
             Content Systems
@@ -220,28 +227,28 @@ const ContentSystemsSection = () => {
             <span className="text-gradient">performs.</span>
           </h2>
           <p className="text-white/35 text-sm leading-relaxed mt-3">
-            Hover to preview · Click for full-screen playback
+            Tap to preview · Click for full-screen playback
           </p>
         </motion.div>
 
-        {/* ── DESKTOP — asymmetric staggered grid ── */}
-        <div className="hidden md:block">
-          {/*
-            New layout — 3 editorial columns:
-            Left:   Vintage Car (tall) + Edgewater (tall)     offset down
-            Center: Forex 16:9 + LV Photos 9:16              slight offset
-            Right:  Growodo (tall) + Intro Motion (tall)      offset down
-          */}
+        {/* ════════════════════════════════════════
+            DESKTOP  ≥1024px — 4-column editorial
+            Col A (1fr):   portrait + portrait       (mt-16)
+            Col B (1.5fr): landscape + portrait      (mt-5)
+            Col C (1.5fr): landscape + portrait      (mt-11)
+            Col D (1fr):   portrait + landscape      (mt-7)
+        ════════════════════════════════════════ */}
+        <div className="hidden lg:block">
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1.7fr 1fr',
+              gridTemplateColumns: '1fr 1.5fr 1.5fr 1fr',
               gap: '14px',
               alignItems: 'start',
             }}
           >
-            {/* ── Left column: 2 portrait stacked ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '56px' }}>
+            {/* Col A — 2 portrait */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '64px' }}>
               <div style={{ aspectRatio: '9/16' }}>
                 <VideoCard video={v[1]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
               </div>
@@ -250,45 +257,159 @@ const ContentSystemsSection = () => {
               </div>
             </div>
 
-            {/* ── Center column: Forex 16:9 + LV Photos 9:16 ── */}
+            {/* Col B — landscape + portrait */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
               <div style={{ aspectRatio: '16/9' }}>
+                <VideoCard video={v[3]} onOpen={setOpenVideo} delay={0.10} className="h-full" />
+              </div>
+              <div style={{ aspectRatio: '9/16' }}>
                 <VideoCard video={v[4]} onOpen={setOpenVideo} delay={0.18} className="h-full" />
               </div>
+            </div>
+
+            {/* Col C — landscape + portrait */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '44px' }}>
+              <div style={{ aspectRatio: '16/9' }}>
+                <VideoCard video={v[5]} onOpen={setOpenVideo} delay={0.15} className="h-full" />
+              </div>
               <div style={{ aspectRatio: '9/16' }}>
-                <VideoCard video={v[3]} onOpen={setOpenVideo} delay={0.25} className="h-full" />
+                <VideoCard video={v[6]} onOpen={setOpenVideo} delay={0.22} className="h-full" />
               </div>
             </div>
 
-            {/* ── Right column: 2 portrait stacked ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '36px' }}>
+            {/* Col D — portrait + landscape */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '28px' }}>
               <div style={{ aspectRatio: '9/16' }}>
-                <VideoCard video={v[5]} onOpen={setOpenVideo} delay={0.10} className="h-full" />
+                <VideoCard video={v[8]} onOpen={setOpenVideo} delay={0.08} className="h-full" />
               </div>
-              <div style={{ aspectRatio: '9/16' }}>
-                <VideoCard video={v[6]} onOpen={setOpenVideo} delay={0.20} className="h-full" />
+              <div style={{ aspectRatio: '16/9' }}>
+                <VideoCard video={v[7]} onOpen={setOpenVideo} delay={0.20} className="h-full" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── MOBILE — single column ── */}
-        <div className="md:hidden flex flex-col gap-4">
+        {/* ════════════════════════════════════════
+            TABLET  768–1023px — 2-column masonry
+            Left col (1fr):  landscape, portrait, portrait
+            Right col (1fr): portrait, landscape, portrait
+        ════════════════════════════════════════ */}
+        <div className="hidden md:block lg:hidden">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '14px',
+              alignItems: 'start',
+            }}
+          >
+            {/* Left col */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '24px' }}>
+              <div style={{ aspectRatio: '16/9' }}>
+                <VideoCard video={v[3]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
+              </div>
+              <div style={{ aspectRatio: '9/16' }}>
+                <VideoCard video={v[1]} onOpen={setOpenVideo} delay={0.10} className="h-full" />
+              </div>
+              <div style={{ aspectRatio: '9/16' }}>
+                <VideoCard video={v[6]} onOpen={setOpenVideo} delay={0.15} className="h-full" />
+              </div>
+            </div>
+
+            {/* Right col */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ aspectRatio: '9/16' }}>
+                <VideoCard video={v[2]} onOpen={setOpenVideo} delay={0.08} className="h-full" />
+              </div>
+              <div style={{ aspectRatio: '16/9' }}>
+                <VideoCard video={v[5]} onOpen={setOpenVideo} delay={0.12} className="h-full" />
+              </div>
+              <div style={{ aspectRatio: '9/16' }}>
+                <VideoCard video={v[4]} onOpen={setOpenVideo} delay={0.18} className="h-full" />
+              </div>
+            </div>
+          </div>
+
+          {/* Full-width landscape pair below */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '14px' }}>
+            <div style={{ aspectRatio: '16/9' }}>
+              <VideoCard video={v[7]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '14px',
+              }}
+            >
+              <div style={{ aspectRatio: '9/16' }}>
+                <VideoCard video={v[8]} onOpen={setOpenVideo} delay={0.08} className="h-full" />
+              </div>
+              {/* Spacer / decorative — keep grid balanced */}
+              <div
+                className="rounded-2xl"
+                style={{
+                  aspectRatio: '9/16',
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════
+            MOBILE  <768px — single column
+            Order: landscape, portrait pair,
+                   landscape, portrait pair,
+                   landscape, single portrait
+        ════════════════════════════════════════ */}
+        <div className="md:hidden flex flex-col gap-3">
+
+          {/* Landscape 1 */}
           <div style={{ aspectRatio: '16/9' }}>
-            <VideoCard video={v[4]} onOpen={setOpenVideo} delay={0} className="h-full" />
+            <VideoCard video={v[3]} onOpen={setOpenVideo} delay={0} className="h-full" />
           </div>
-          <div className="grid grid-cols-2 gap-4" style={{ height: 320 }}>
-            <VideoCard video={v[1]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
-            <VideoCard video={v[2]} onOpen={setOpenVideo} delay={0.1} className="h-full" />
+
+          {/* Portrait pair */}
+          <div className="grid grid-cols-2 gap-3">
+            <div style={{ aspectRatio: '9/16' }}>
+              <VideoCard video={v[1]} onOpen={setOpenVideo} delay={0.04} className="h-full" />
+            </div>
+            <div style={{ aspectRatio: '9/16' }}>
+              <VideoCard video={v[2]} onOpen={setOpenVideo} delay={0.08} className="h-full" />
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-4" style={{ height: 320 }}>
-            <VideoCard video={v[3]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
-            <VideoCard video={v[5]} onOpen={setOpenVideo} delay={0.1} className="h-full" />
+
+          {/* Landscape 2 */}
+          <div style={{ aspectRatio: '16/9' }}>
+            <VideoCard video={v[5]} onOpen={setOpenVideo} delay={0} className="h-full" />
           </div>
-          <div style={{ aspectRatio: '9/16', maxHeight: 360 }}>
-            <VideoCard video={v[6]} onOpen={setOpenVideo} delay={0.05} className="h-full" />
+
+          {/* Portrait pair */}
+          <div className="grid grid-cols-2 gap-3">
+            <div style={{ aspectRatio: '9/16' }}>
+              <VideoCard video={v[4]} onOpen={setOpenVideo} delay={0.04} className="h-full" />
+            </div>
+            <div style={{ aspectRatio: '9/16' }}>
+              <VideoCard video={v[6]} onOpen={setOpenVideo} delay={0.08} className="h-full" />
+            </div>
           </div>
+
+          {/* Landscape 3 */}
+          <div style={{ aspectRatio: '16/9' }}>
+            <VideoCard video={v[7]} onOpen={setOpenVideo} delay={0} className="h-full" />
+          </div>
+
+          {/* Last portrait centered */}
+          <div className="flex justify-center">
+            <div style={{ aspectRatio: '9/16', width: '60%', maxWidth: '260px' }}>
+              <VideoCard video={v[8]} onOpen={setOpenVideo} delay={0.04} className="h-full" />
+            </div>
+          </div>
+
         </div>
+
       </div>
 
       <VideoModal video={openVideo} onClose={() => setOpenVideo(null)} />
