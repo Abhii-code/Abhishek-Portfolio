@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const navLinks = [
@@ -11,9 +11,29 @@ const navLinks = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const destination = useRef(null)
+
+  function selectSection(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    destination.current = event.currentTarget.hash
+    setMenuOpen(false)
+  }
+
+  // Finish the menu's height animation before starting smooth navigation.
+  function navigateAfterClose() {
+    const hash = destination.current
+    destination.current = null
+    if (!hash) return
+    const target = document.getElementById(hash.slice(1))
+    if (!target) return
+    if (location.hash !== hash) history.pushState(null, '', hash)
+    target.scrollIntoView({ block: 'start' })
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -35,6 +55,7 @@ const Navbar = () => {
         {/* Logo */}
         <a
           href="#hero"
+          onClick={menuOpen ? selectSection : undefined}
           className="text-white font-bold text-lg tracking-tight"
           style={{ letterSpacing: '-0.02em' }}
         >
@@ -73,6 +94,7 @@ const Navbar = () => {
           className="md:hidden p-2 text-white/60 hover:text-white transition-colors"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
         >
           <motion.div
             animate={menuOpen ? 'open' : 'closed'}
@@ -95,7 +117,7 @@ const Navbar = () => {
       </div>
 
       {/* Mobile menu */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={navigateAfterClose}>
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -114,7 +136,7 @@ const Navbar = () => {
                   key={link.label}
                   href={link.href}
                   className="text-white/60 hover:text-white text-base font-medium transition-colors"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={selectSection}
                 >
                   {link.label}
                 </a>
