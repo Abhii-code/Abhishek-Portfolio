@@ -336,9 +336,12 @@ body {
 
 .chat-section {
   position: relative;
+  background: var(--bg);
   height: 285vh;
   height: 285svh;
 }
+#digital-experience { overflow-x: clip; }
+#lower-page { background-color: rgba(1,1,1,.32); }
 .chat-stage {
   position: sticky;
   top: 0;
