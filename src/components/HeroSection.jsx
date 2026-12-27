@@ -1,8 +1,30 @@
-import { useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const HeroSection = () => {
   const videoRef = useRef(null)
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (reducedMotion || navigator.connection?.saveData) return
+    let visible = false
+    const update = () => {
+      if (visible && !document.hidden) video.play().catch(() => {})
+      else video.pause()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      update()
+    })
+    observer.observe(video)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+      video.pause()
+    }
+  }, [reducedMotion])
 
   const stagger = {
     hidden: {},
@@ -16,7 +38,7 @@ const HeroSection = () => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-start justify-center overflow-hidden"
+      className="hero relative flex items-center justify-center overflow-hidden"
     >
       {/* ── Video background — static ── */}
       <div className="absolute inset-0 z-0" style={{ opacity: 0.50 }}>
@@ -24,7 +46,8 @@ const HeroSection = () => {
           ref={videoRef}
           className="w-full h-full object-cover"
           src="/videos/hero-bg.mp4"
-          autoPlay loop muted playsInline preload="metadata"
+          poster="/posters/hero-bg.webp"
+          loop muted playsInline preload="none"
           aria-hidden="true"
         />
       </div>
@@ -55,36 +78,29 @@ const HeroSection = () => {
 
       {/* ── Content ── */}
       <motion.div
-        className="relative z-10 container text-center pt-32 sm:pt-40"
+        className="relative z-10 container text-center"
       >
         <motion.div
           variants={stagger}
-          initial="hidden"
+          initial={reducedMotion ? false : 'hidden'}
           animate="visible"
-          className="flex flex-col items-center gap-7"
+          className="flex flex-col items-center gap-5 sm:gap-7"
         >
 
           {/* Heading */}
           <motion.h1
             variants={up}
-            className="font-black leading-[1.06] tracking-tight"
-            style={{
-              fontSize: 'clamp(2.9rem, 7.5vw, 5.8rem)',
-              letterSpacing: '-0.035em',
-              maxWidth: 900,
-            }}
+            className="hero-title font-black"
           >
-            <span className="text-gradient">Content, AI, and web —</span>
-            <br />
-            <span className="text-white">built into systems</span>
-            <br />
-            <span className="text-white">that drive results.</span>
+            <span className="block text-gradient">Content, AI, and web</span>{' '}
+            <span className="block">built into systems</span>{' '}
+            <span className="block">that drive results.</span>
           </motion.h1>
 
           {/* Sub */}
           <motion.p
             variants={up}
-            className="text-white/50 leading-relaxed"
+            className="text-white/70 leading-relaxed text-balance"
             style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', maxWidth: 560 }}
           >
             I build content machines, automation systems, and digital experiences
@@ -115,10 +131,10 @@ const HeroSection = () => {
           {/* Scroll cue */}
           <motion.div
             variants={up}
-            className="mt-14 flex flex-col items-center gap-2"
+            className="hero-scroll mt-4 flex flex-col items-center gap-2"
           >
             <motion.div
-              animate={{ y: [0, 9, 0] }}
+              animate={reducedMotion ? {} : { y: [0, 9, 0] }}
               transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
               className="flex flex-col items-center gap-1.5 opacity-25"
             >
