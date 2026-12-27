@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
 import Navbar from './components/Navbar'
 import HeroSection from './components/HeroSection'
 import WebGLBackground from './components/WebGLBackground'
@@ -31,7 +32,7 @@ function App() {
 
   /* ── Portfolio view ── */
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* ── WebGL background — fixed behind everything ── */}
       <WebGLBackground />
 
@@ -57,24 +58,26 @@ function App() {
             <ChatbotSection onOpenCaseStudy={() => setShowCaseStudy(true)} />
           </Suspense>
 
-          <Suspense fallback={<Loader />}>
-            <DigitalExperienceSection />
-          </Suspense>
+          <div id="lower-page">
+            <Suspense fallback={<Loader />}>
+              <DigitalExperienceSection />
+            </Suspense>
 
-          <Suspense fallback={<Loader />}>
-            <WhatIDoSection />
-          </Suspense>
+            <Suspense fallback={<Loader />}>
+              <WhatIDoSection />
+            </Suspense>
 
-          <Suspense fallback={<Loader />}>
-            <HowIBuildSection />
-          </Suspense>
+            <Suspense fallback={<Loader />}>
+              <HowIBuildSection />
+            </Suspense>
 
-          <Suspense fallback={<Loader />}>
-            <FinalCTA />
-          </Suspense>
+            <Suspense fallback={<Loader />}>
+              <FinalCTA />
+            </Suspense>
+          </div>
         </main>
       </div>
-    </>
+    </MotionConfig>
   )
 }
 

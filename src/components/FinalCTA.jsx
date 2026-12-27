@@ -83,7 +83,7 @@ const FinalCTA = () => (
         style={{ borderTop: '1px solid rgba(255,255,255,0.055)' }}
       >
         <p className="text-white/20 text-xs">
-          © 2025 Abhishek · All rights reserved
+          © {new Date().getFullYear()} Abhishek · All rights reserved
         </p>
         <div className="flex gap-6">
           {[
